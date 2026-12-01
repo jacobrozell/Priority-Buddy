@@ -137,11 +137,64 @@ public struct FocusItem: Identifiable, Codable, Hashable, Sendable {
     }
 }
 
+/// Named accents the UI may store in `FocusCategory.accentColorName`.
+/// An unknown stored name resolves to blue. Colors are the Nord palette (nordtheme.com):
+/// Aurora for warm tones, Frost for cool tones, Polar Night / Snow Storm for slate.
+public enum CategoryAccent: String, CaseIterable, Identifiable, Sendable {
+    case red, orange, yellow, green, purple
+    case teal, cyan, blue, navy, slate
+
+    public var id: String { rawValue }
+
+    public init(storedName: String) {
+        self = CategoryAccent(rawValue: storedName) ?? .blue
+    }
+
+    public var lightHex: UInt32 {
+        switch self {
+        case .red: 0xBF616A
+        case .orange: 0xD08770
+        case .yellow: 0xEBCB8B
+        case .green: 0xA3BE8C
+        case .purple: 0xB48EAD
+        case .teal: 0x8FBCBB
+        case .cyan: 0x88C0D0
+        case .blue: 0x81A1C1
+        case .navy: 0x5E81AC
+        case .slate: 0x4C566A
+        }
+    }
+
+    /// Nord is built for dark backgrounds, so only slate lifts to Snow Storm in Dark Mode.
+    public var darkHex: UInt32 {
+        self == .slate ? 0xD8DEE9 : lightHex
+    }
+}
+
+/// A stored accent is a palette name or `#RRGGBB` from the custom color picker.
+public enum CategoryColor {
+    public static func hexes(storedName: String) -> (light: UInt32, dark: UInt32) {
+        if let custom = customHex(storedName) { return (custom, custom) }
+        let accent = CategoryAccent(storedName: storedName)
+        return (accent.lightHex, accent.darkHex)
+    }
+
+    public static func customHex(_ storedName: String) -> UInt32? {
+        guard storedName.hasPrefix("#"), storedName.count == 7 else { return nil }
+        return UInt32(storedName.dropFirst(), radix: 16)
+    }
+
+    public static func storedName(hex: UInt32) -> String {
+        String(format: "#%06X", hex & 0xFFFFFF)
+    }
+}
+
 public struct FocusCategory: Identifiable, Codable, Hashable, Sendable {
     public let id: UUID
     public var name: String
     public var symbolName: String
     public var accentColorName: String
+    public var emoji: String?
     public var sortIndex: Int
     public var items: [FocusItem]
 
@@ -150,6 +203,7 @@ public struct FocusCategory: Identifiable, Codable, Hashable, Sendable {
         name: String,
         symbolName: String = "target",
         accentColorName: String = "blue",
+        emoji: String? = nil,
         sortIndex: Int = 0,
         items: [FocusItem] = []
     ) {
@@ -157,8 +211,35 @@ public struct FocusCategory: Identifiable, Codable, Hashable, Sendable {
         self.name = name
         self.symbolName = symbolName
         self.accentColorName = accentColorName
+        self.emoji = emoji
         self.sortIndex = sortIndex
         self.items = items
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, name, symbolName, accentColorName, emoji, sortIndex, items
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+        symbolName = try container.decode(String.self, forKey: .symbolName)
+        accentColorName = try container.decode(String.self, forKey: .accentColorName)
+        emoji = try container.decodeIfPresent(String.self, forKey: .emoji)
+        sortIndex = try container.decode(Int.self, forKey: .sortIndex)
+        items = try container.decode([FocusItem].self, forKey: .items)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(name, forKey: .name)
+        try container.encode(symbolName, forKey: .symbolName)
+        try container.encode(accentColorName, forKey: .accentColorName)
+        try container.encodeIfPresent(emoji, forKey: .emoji)
+        try container.encode(sortIndex, forKey: .sortIndex)
+        try container.encode(items, forKey: .items)
     }
 
     public var activeItems: [FocusItem] {

@@ -3,6 +3,7 @@ build/
 xcuserdata/
 *.xcuserstate
 DerivedData/
+.derivedData/
 .build/
 *.moved-aside
 *.hmap

@@ -117,11 +117,14 @@ struct SlotDots: View {
 }
 
 struct ReadableColumn<Content: View>: View {
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @ViewBuilder var content: Content
 
     var body: some View {
         content
-            .frame(maxWidth: 640)
+            .frame(maxWidth: AdaptiveLayout.isShortHeight(vertical: verticalSizeClass)
+                   ? AdaptiveLayout.landscapeColumnWidth
+                   : AdaptiveLayout.textColumnWidth)
             .frame(maxWidth: .infinity)
             .padding(.horizontal, Spacing.l)
     }

@@ -1,5 +1,6 @@
 import WidgetKit
 import SwiftUI
+import UIKit
 import AppIntents
 
 // MARK: - Deep links
@@ -26,6 +27,8 @@ struct FocusGlanceEntry: TimelineEntry {
     let categoryID: UUID?
     let categoryName: String
     let symbolName: String
+    let emoji: String?
+    let accentColorName: String
     let titles: [FocusTitleLine]
     let filled: Int
     let total: Int
@@ -46,6 +49,8 @@ struct FocusGlanceProvider: AppIntentTimelineProvider {
             categoryID: nil,
             categoryName: "Games",
             symbolName: "gamecontroller",
+            emoji: "🎮",
+            accentColorName: "blue",
             titles: [
                 FocusTitleLine(title: "Hades II", isProductive: false),
                 FocusTitleLine(title: "Balatro", isProductive: false),
@@ -90,6 +95,8 @@ struct FocusGlanceProvider: AppIntentTimelineProvider {
             categoryID: glance.categoryID,
             categoryName: glance.categoryName,
             symbolName: glance.symbolName,
+            emoji: glance.emoji,
+            accentColorName: glance.accentColorName,
             titles: glance.titles.map { FocusTitleLine(title: $0.title, isProductive: $0.isProductive) },
             filled: glance.filled,
             total: glance.total,
@@ -122,13 +129,16 @@ struct FocusGlanceWidgetView: View {
         VStack(alignment: .leading, spacing: 4) {
             // Titles first on small; category is a quiet caption.
             if family == .systemSmall {
-                Text(entry.categoryName)
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                HStack(spacing: 4) {
+                    categoryMark
+                    Text(entry.categoryName)
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
             } else {
                 HStack(spacing: 6) {
-                    Image(systemName: entry.symbolName)
+                    categoryMark
                     Text(entry.categoryName)
                         .fontWeight(.semibold)
                         .lineLimit(1)
@@ -174,6 +184,41 @@ struct FocusGlanceWidgetView: View {
         }
         .containerBackground(.fill.tertiary, for: .widget)
         .widgetURL(entry.deepLinkURL)
+    }
+
+    private var categoryMark: some View {
+        let trimmed = entry.emoji?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let accent = WidgetAccent.color(named: entry.accentColorName)
+        return HStack(spacing: 4) {
+            Circle()
+                .fill(accent)
+                .frame(width: 8, height: 8)
+            Group {
+                if trimmed.isEmpty {
+                    Image(systemName: entry.symbolName)
+                } else {
+                    Text(trimmed)
+                }
+            }
+            .foregroundStyle(accent)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Reads the same hex values as the in-app swatches. The widget target does not compile the design system.
+private enum WidgetAccent {
+    static func color(named name: String) -> Color {
+        let hexes = CategoryColor.hexes(storedName: name)
+        return Color(UIColor { traits in
+            let hex = traits.userInterfaceStyle == .dark ? hexes.dark : hexes.light
+            return UIColor(
+                red: CGFloat((hex >> 16) & 0xFF) / 255,
+                green: CGFloat((hex >> 8) & 0xFF) / 255,
+                blue: CGFloat(hex & 0xFF) / 255,
+                alpha: 1
+            )
+        })
     }
 }
 

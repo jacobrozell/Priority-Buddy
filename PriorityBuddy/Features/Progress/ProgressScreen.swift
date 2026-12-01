@@ -3,6 +3,9 @@ import SwiftUI
 struct ProgressScreen: View {
     @EnvironmentObject private var session: AppSession
     @Environment(\.calendar) private var calendar
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var visibleMonth: Date = Date()
     @State private var filterCategoryID: UUID?
@@ -12,22 +15,54 @@ struct ProgressScreen: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            ScrollView {
-                ReadableColumn {
-                    VStack(alignment: .leading, spacing: Spacing.l) {
-                        summaryCard
-                        streaksCard
-                        calendarCard
-                        completionsCard
+            GeometryReader { geo in
+                let columns = AdaptiveLayout.usesLandscapeColumns(
+                    vertical: verticalSizeClass,
+                    width: geo.size.width,
+                    dynamicType: dynamicTypeSize
+                )
+                ScrollView {
+                    ReadableColumn {
+                        progressStack(columns: columns)
+                            .padding(.vertical, columns ? Spacing.s : Spacing.l)
                     }
-                    .padding(.vertical, Spacing.l)
                 }
             }
-            .contentMargins(.bottom, 112, for: .scrollContent)
+            .tabBarScrollClearance()
             .background(Color.pbBackground)
             .navigationTitle("Progress")
+            .navigationBarTitleDisplayMode(
+                (LaunchFlags.isProgressScreenshot && horizontalSizeClass == .compact)
+                    || AdaptiveLayout.isShortHeight(vertical: verticalSizeClass)
+                    ? .inline : .large
+            )
             .navigationDestination(for: UUID.self) { id in
                 CategoryProgressScreen(categoryID: id)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func progressStack(columns: Bool) -> some View {
+        if columns {
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                summaryCard
+                HStack(alignment: .top, spacing: Spacing.m) {
+                    streaksCard
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    calendarCard
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                completionsCard
+            }
+        } else {
+            VStack(alignment: .leading, spacing: Spacing.l) {
+                summaryCard
+                streaksCard
+                calendarCard
+                if !(LaunchFlags.isProgressScreenshot && horizontalSizeClass == .compact) {
+                    completionsCard
+                }
             }
         }
     }
@@ -81,8 +116,15 @@ struct ProgressScreen: View {
                         )
                         NavigationLink(value: category.id) {
                             HStack(alignment: .center, spacing: Spacing.s) {
-                                Label(category.name, systemImage: category.symbolName)
-                                    .foregroundStyle(Color.pbTextPrimary)
+                                HStack(spacing: Spacing.s) {
+                                    CategoryMark(
+                                        emoji: category.emoji,
+                                        symbolName: category.symbolName,
+                                        accentColorName: category.accentColorName
+                                    )
+                                    Text(category.name)
+                                        .foregroundStyle(Color.pbTextPrimary)
+                                }
                                 Spacer(minLength: Spacing.s)
                                 HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                                     Text("\(streak)")
@@ -327,7 +369,7 @@ struct CategoryProgressScreen: View {
                 .padding(.vertical, Spacing.l)
             }
         }
-        .contentMargins(.bottom, 112, for: .scrollContent)
+        .tabBarScrollClearance()
     }
 
     private var monthHeader: some View {

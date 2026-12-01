@@ -46,10 +46,14 @@ System Dynamic Type only. Big numbers: `.system(.largeTitle, design: .rounded).w
 | `Chip` / `ChipGrid` | Tags; selected = Brand or Productive fill |
 | `SlotDots` | N dots (3 or 5) filled by active count |
 | `CategoryCard` | Icon badge, name, slot caption, check-in state |
+| `CardGroupBoxStyle` | `GroupBox` as a Surface card, Radius.card, padding L, footnote uppercase label |
+| `CategoryEditor` | Preview + name, Color, and Icon cards — see ScreensAndFlows §2.3.1 |
+| `CategoryColorPicker` | 10 Nord swatches + system `ColorPicker` well, 6 columns, ring on selection |
+| `CategoryEmojiPicker` | Segmented groups, 6-column emoji grid, type-any-emoji field |
 | `FocusItemRow` | Title, then only the lines the user earned: note, due, remind, check-in date, streak, tags. 44pt |
 | `EmptyState` | Icon, title, message, optional CTA |
 | `SectionHeader` | Optional trailing + |
-| `ReadableColumn` | Max width 640 |
+| `ReadableColumn` | Max width 640 in portrait. Landscape uses the window, capped at 1040 |
 | `MonthCalendar` | Check-in heatmap; `firstWeekday` from `Calendar`; cells ≥44pt; present / softMiss / empty marks |
 
 ## 6. Motion and haptics
@@ -58,7 +62,11 @@ System Dynamic Type only. Big numbers: `.system(.largeTitle, design: .rounded).w
 - Slot reorder: spring; disabled under Reduce Motion
 - No confetti
 
-## 7. Accessibility gates
+## 7. Landscape
+
+Compact height (iPhone landscape) uses an inline navigation title. Today, Focus, and Progress sit in two columns when the window is at least 700pt and Dynamic Type is below an accessibility size. Portrait and iPad stay one column. Scroll views keep 112pt under a bottom tab bar so the last card can clear it. Onboarding scrolls, with the continue button pinned.
+
+## 8. Accessibility gates
 
 - 44×44 min targets  
 - VoiceOver: “Games, 3 of 3 focus, not checked in today”  

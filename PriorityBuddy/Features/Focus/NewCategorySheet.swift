@@ -7,67 +7,72 @@ struct NewCategorySheet: View {
     var existing: FocusCategory? = nil
 
     @State private var name = ""
-    @State private var symbolName = "gamecontroller"
+    @State private var symbolName = "target"
+    @State private var emoji = ""
+    @State private var accentColorName = "blue"
 
     init(existing: FocusCategory? = nil) {
         self.existing = existing
         _name = State(initialValue: existing?.name ?? "")
-        _symbolName = State(initialValue: existing?.symbolName ?? "gamecontroller")
+        _symbolName = State(initialValue: existing?.symbolName ?? "target")
+        _emoji = State(initialValue: existing?.emoji ?? "")
+        _accentColorName = State(initialValue: existing?.accentColorName ?? "blue")
     }
-
-    private let presets: [(name: String, symbol: String)] = [
-        ("Games", "gamecontroller"),
-        ("Books", "book"),
-        ("Learning", "graduationcap"),
-        ("Exercise", "figure.run"),
-        ("Custom", "target"),
-    ]
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    TextField("Name", text: $name)
-                    Picker("Icon", selection: $symbolName) {
-                        ForEach(iconChoices, id: \.symbol) { preset in
-                            Label(preset.name, systemImage: preset.symbol).tag(preset.symbol)
-                        }
-                    }
-                } header: {
-                    Text("Category")
-                } footer: {
+            ScrollView {
+                VStack(spacing: Spacing.m) {
+                    CategoryEditor(name: $name, emoji: $emoji, accentColorName: $accentColorName)
                     Text("Pick a place you get stuck choosing — not a chore list.")
+                        .font(.footnote)
+                        .foregroundStyle(Color.pbTextSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, Spacing.s)
                 }
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
+                .padding(Spacing.l)
             }
+            .scrollDismissesKeyboard(.interactively)
+            .background(Color.pbBackground.ignoresSafeArea())
             .navigationTitle(existing == nil ? "New category" : "Edit category")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(existing == nil ? "Create" : "Save") { save() }
-                        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .disabled(trimmedName.isEmpty)
                 }
             }
         }
     }
 
-    private var iconChoices: [(name: String, symbol: String)] {
-        if presets.contains(where: { $0.symbol == symbolName }) { return presets }
-        return presets + [(name: "Current", symbol: symbolName)]
+    private var trimmedName: String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var storedEmoji: String? {
+        let trimmed = emoji.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
     }
 
     private func save() {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
+        guard !trimmedName.isEmpty else { return }
         if var category = existing {
-            category.name = trimmed
+            category.name = trimmedName
             category.symbolName = symbolName
+            category.emoji = storedEmoji
+            category.accentColorName = accentColorName
             session.upsertCategory(category)
         } else {
             let category = FocusCategory(
-                name: trimmed,
+                name: trimmedName,
                 symbolName: symbolName,
+                accentColorName: accentColorName,
+                emoji: storedEmoji,
                 sortIndex: session.snapshot.categories.count
             )
             session.upsertCategory(category)

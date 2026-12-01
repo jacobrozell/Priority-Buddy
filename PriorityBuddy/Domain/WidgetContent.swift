@@ -14,6 +14,8 @@ public struct WidgetGlance: Equatable, Sendable {
     public var categoryID: UUID?
     public var categoryName: String
     public var symbolName: String
+    public var emoji: String?
+    public var accentColorName: String
     public var titles: [WidgetTitle]
     public var filled: Int
     public var total: Int
@@ -23,6 +25,8 @@ public struct WidgetGlance: Equatable, Sendable {
         categoryID: UUID?,
         categoryName: String,
         symbolName: String,
+        emoji: String? = nil,
+        accentColorName: String = "blue",
         titles: [WidgetTitle],
         filled: Int,
         total: Int,
@@ -31,6 +35,8 @@ public struct WidgetGlance: Equatable, Sendable {
         self.categoryID = categoryID
         self.categoryName = categoryName
         self.symbolName = symbolName
+        self.emoji = emoji
+        self.accentColorName = accentColorName
         self.titles = titles
         self.filled = filled
         self.total = total
@@ -80,6 +86,8 @@ public enum WidgetContent {
                 categoryID: nil,
                 categoryName: "Priorities",
                 symbolName: "target",
+                emoji: nil,
+                accentColorName: "blue",
                 titles: [],
                 filled: 0,
                 total: total,
@@ -99,6 +107,8 @@ public enum WidgetContent {
             categoryID: category.id,
             categoryName: category.name,
             symbolName: category.symbolName,
+            emoji: category.emoji,
+            accentColorName: category.accentColorName,
             titles: titles,
             filled: titles.count,
             total: total,

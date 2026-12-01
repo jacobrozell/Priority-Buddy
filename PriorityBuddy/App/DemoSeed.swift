@@ -11,6 +11,35 @@ enum LaunchFlags {
     static var shouldResetOnboarding: Bool {
         ProcessInfo.processInfo.arguments.contains(resetOnboarding)
     }
+
+    /// `-screenshot-tab today|focus|category|progress` opens that screen after the demo seed.
+    static var screenshotTab: Int {
+        switch screenshotTabName {
+        case "focus", "category": return 1
+        case "progress": return 2
+        default: return 0
+        }
+    }
+
+    static var opensFirstCategory: Bool {
+        screenshotTabName == "category"
+    }
+
+    /// Store shots of Today keep the glance. The check-in strip sits under the tab bar on a tall phone.
+    static var hidesTodayCheckInStrip: Bool {
+        screenshotTabName == "today"
+    }
+
+    static var isProgressScreenshot: Bool {
+        screenshotTabName == "progress"
+    }
+
+    private static var screenshotTabName: String? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-screenshot-tab"),
+              index + 1 < arguments.count else { return nil }
+        return arguments[index + 1]
+    }
 }
 
 enum DemoSeed {

@@ -161,7 +161,7 @@ final class FocusItemDetailTests: XCTestCase {
 
     func testGlancePicksThePendingCategory() throws {
         var games = FocusCategory(name: "Games", symbolName: "gamecontroller", sortIndex: 0)
-        var books = FocusCategory(name: "Books", symbolName: "book", sortIndex: 1)
+        var books = FocusCategory(name: "Books", symbolName: "book", accentColorName: "teal", emoji: "📚", sortIndex: 1)
         games = try FocusListLogic.addItem(title: "Hades II", to: games, slotCount: .three).get()
         books = try FocusListLogic.addItem(title: "Piranesi", to: books, slotCount: .three).get()
         let now = CheckInLogic.date(fromDayKey: "2026-12-01")!
@@ -178,11 +178,15 @@ final class FocusItemDetailTests: XCTestCase {
         )
         let top = WidgetContent.glance(snapshot: snapshot, selectedCategoryID: nil, now: now)
         XCTAssertEqual(top.categoryName, "Books")
+        XCTAssertEqual(top.emoji, "📚")
+        XCTAssertEqual(top.accentColorName, "teal")
         XCTAssertEqual(top.titles.map(\.title), ["Piranesi"])
         XCTAssertFalse(top.checkedIn)
 
         let pinned = WidgetContent.glance(snapshot: snapshot, selectedCategoryID: games.id, now: now)
         XCTAssertEqual(pinned.categoryName, "Games")
+        XCTAssertNil(pinned.emoji)
+        XCTAssertEqual(pinned.accentColorName, "blue")
         XCTAssertTrue(pinned.checkedIn)
 
         let status = WidgetContent.checkIn(snapshot: snapshot, now: now)

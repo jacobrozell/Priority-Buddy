@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct SettingsScreen: View {
+    var onReplayOnboarding: () -> Void = {}
+
     @EnvironmentObject private var session: AppSession
     @Environment(\.dismiss) private var dismiss
     @State private var pendingSlot: FocusSlotCount?
@@ -31,6 +33,15 @@ struct SettingsScreen: View {
                     }
                 } footer: {
                     Text("3 is recommended for ADHD focus — small enough that the answer is obvious. Shrinking from 5 moves extras to backlog.")
+                }
+
+                Section {
+                    Button("Show intro again") {
+                        onReplayOnboarding()
+                        dismiss()
+                    }
+                } footer: {
+                    Text("Your shortlist stays. This only walks through the intro again.")
                 }
 
                 Section {

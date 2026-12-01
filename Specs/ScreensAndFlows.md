@@ -33,10 +33,12 @@ flowchart TB
 |------|---------|-------------|
 | 1 Welcome | “Focus on a few things” + urge-to-choose / not endless to-do | Continue |
 | 2 Slot size | “How many on your shortlist?” · **3 · Recommended** / 5 | Continue |
-| 3 First category | “Where do you get stuck choosing?” + icon presets | Continue |
+| 3 First category | “Where do you get stuck choosing?” + the category editor (§2.3.1) | Continue (off until named) |
 | 4 First items | “Name what you’re focused on” · up to N · skip OK | Done → Today |
 
-Skippable after step 2 if user wants empty home (empty states guide next action). Copy locked to Vision — see §4.
+Skip on any step opens Today empty, keeping the slot count already chosen. Back returns one step. The toolbar shows “1 of 4”. Copy locked to Vision — see §4.
+
+Done saves one category under the trimmed name that was typed. A blank name saves no category, even if titles were entered. The category stores an optional emoji and an accent: a palette name or a custom `#RRGGBB`. Anything else is treated as blue. The SF Symbol remains the icon when no emoji is set.
 
 ### 2.2 Today
 
@@ -53,6 +55,8 @@ Skippable after step 2 if user wants empty home (empty states guide next action)
 
 Do not put a check-in dashboard above the shortlist titles.
 
+Landscape: inline title, and the category glances sit side by side when the window is at least 700pt. The filter stays under the titles. Focus cards and the Progress streaks/calendar use that same split. Accessibility text sizes stay one column.
+
 ### 2.3 Focus
 
 **Job:** Manage categories and the capped active set.
@@ -62,6 +66,18 @@ Do not put a check-in dashboard above the shortlist titles.
 | List | Category cards: name, icon, `activeCount / slotCount`, last check-in caption |
 | + | New category sheet |
 | Row tap | Category detail |
+
+### 2.3.1 Category editor
+
+Shared by onboarding step 3, New category, and Edit category. Modeled on the Reminders list editor: one live preview, then the choices that change it. Three cards (`GroupBox`, Surface, Radius.card) on the page background.
+
+| Card | Content | Behavior |
+|------|---------|----------|
+| Preview + name | 96pt circle in the accent gradient with the emoji (or the `target` symbol when none). Centered name field under it, title3 semibold. A “Suggestions” row of capsule chips: 🎮 Games, 📖 Books, ✏️ Learning, 🏃 Exercise | The preview updates as you type or pick. A chip fills name, emoji, and color; every field stays editable afterward. Name starts blank |
+| Color | 6-column grid of the [Nord](https://www.nordtheme.com/docs/colors-and-palettes) palette — Aurora red, orange, yellow, green, purple; Frost teal, cyan, blue, navy; Polar Night slate — then the system color picker well | Tap a swatch to select it; the selected one gets an outer ring. The well opens the iOS color picker (grid, spectrum, sliders, eyedropper) and stores `#RRGGBB`. Nord colors are the same in both modes except slate, which lifts to Snow Storm in Dark Mode; a custom color stays as picked |
+| Icon | Segmented control: Play · Create · Health · Life · More. 12 emoji per group in a 6-column grid. A “Type any emoji” field with a clear button | Tap selects; the selected emoji gets a brand ring. The field accepts anything up to 4 characters, so the person isn’t limited to the grid. Clearing it falls back to the symbol |
+
+Save / Create / Continue stay disabled until the trimmed name is non-empty. Every target is at least 44pt. Swatches read their color name to VoiceOver; the well reads “Custom color.”
 
 ### 2.4 Category detail
 
@@ -121,6 +137,7 @@ Tap a streak row → that category’s calendar and streak. The rule caption is 
 | Daily reminder | Off / time picker (one notification) |
 | Widgets | Short how-to + deep link note |
 | Privacy / Support | Hosted HTML |
+| Show intro again | Replays onboarding over Today. Skip or Done leaves categories, check-ins, and the slot count as they were |
 | Version | Marketing + build |
 
 ## 3. Critical flows

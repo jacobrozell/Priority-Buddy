@@ -1,7 +1,10 @@
 # Priority Buddy — App Store copy (1.0.0)
 
-**Last updated:** 2026-11-30  
-**Status:** Draft for Connect paste. Display name is **provisional**.  
+**Last updated:** 2026-12-01  
+**Status:** Paste-ready. Display name is **provisional**.  
+**Connect:** Apple ID `6841638138` · SKU `prioritybuddy` · bundle `com.jacobrozell.PriorityBuddy`  
+**Category:** Productivity. Secondary, if Connect asks: Lifestyle.  
+**Privacy nutrition label:** Data Not Collected. No tracking.  
 **Monetization:** Free. No IAP. No account.
 
 ## Provisional display name
@@ -13,7 +16,7 @@ Listing name stays **Priority Buddy** until the owner locks a final Buddy title.
 | **Name** | 30 | Priority Buddy *(provisional)* |
 | **Subtitle** | 30 | Short lists for stuck moments |
 | **Promotional text** | 170 | When the urge hits to pick a game, book, or workout — open and see the few you already chose. Free. On your device. |
-| **Category** | — | Productivity *(or Lifestyle if Connect reviewers push back on “tasks” framing)* |
+| **Category** | — | Productivity. Secondary: Lifestyle |
 | **Keywords** | 100 | See below |
 
 **Recommended subtitle pick:** `Short lists for stuck moments` (28 chars) — matches Vision §2 longer line and the Phase 4 example; job-shaped without timer or matrix language.
@@ -61,21 +64,21 @@ When the urge hits to pick a game, book, or workout — open and see the few you
 ### Description
 
 ```
-When you get stuck choosing what to play, read, watch, or learn — open Priority Buddy and see the short list you already decided on.
+When you get stuck choosing what to play, read, or learn, open Priority Buddy and see the short list you already named.
 
-Pick a category for that urge (games, books, learning, workouts, and more). Keep only 3 active items in focus — or 5 if you need a little more room. Everything else stays in the backlog until you swap it in.
+A category is one urge — games, books, learning, workouts. Keep 3 things in focus, or 5 if you want a little more room. The rest wait in the backlog until you swap one in.
 
-Glance on Today or a Home Screen widget. You’re in, you know what you meant to do, and you leave. No endless to-do pile. No priority matrix. No timer session to babysit.
+Today and the Home Screen widgets show the titles first. You look, you pick, you leave. No endless list. No priority matrix. No timer.
 
-Check in when you want: Did something, Skipped, or Not today — without shame. Tag items Productive if that helps you filter; it never grades your day.
+A deadline or a reminder is there only if you set it. Check in when you want: Did something, Skipped, or Not today. Any answer is fine.
 
-Priority Buddy is free. Your lists stay on your device. No account.
+Free. On your device. No account.
 
-• Capped shortlists (3 recommended, or 5) per category
-• Backlog + swap when your focus shifts
-• Today glance and widgets for urge-time
-• Soft check-ins — Skipped and Not today are fine
-• Free · on device · no account
+• 3 or 5 focus items per category
+• Backlog and swap
+• Today glance and widgets
+• Optional deadline and reminder
+• Check in without shame
 ```
 
 ### Keywords
@@ -86,7 +89,7 @@ Apple field: comma-separated, **no spaces**, ≤100 characters. Omit words alrea
 shortlist,ADHD,focuslist,glance,backlog,categories,widget,games,books,learning,choose,swap
 ```
 
-**96 characters.** Do **not** add: pomodoro, eisenhower, timer, matrix, todo, task, AI, coach.
+**90 characters.** Do **not** add: pomodoro, eisenhower, timer, matrix, todo, task, AI, coach.
 
 ### What’s New (1.0.0)
 
@@ -115,5 +118,7 @@ Streaks and progress exist in-app; they must **not** lead store copy.
 - [ ] Owner locks display name (or keeps Priority Buddy)
 - [ ] Subtitle confirmed from alternatives above
 - [ ] Paste name, subtitle, promo, description, keywords, What’s New
+- [ ] Privacy nutrition label: Data Not Collected
 - [ ] Privacy + Support URLs once `docs/legal/` Pages are live
 - [ ] Screenshots (still open on release todo)
+- [ ] Copyright: Copyright © 2026 Jacob Rozell

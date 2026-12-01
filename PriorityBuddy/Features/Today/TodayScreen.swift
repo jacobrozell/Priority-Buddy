@@ -2,9 +2,13 @@ import SwiftUI
 
 struct TodayScreen: View {
     @EnvironmentObject private var session: AppSession
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var productiveOnly = false
     @State private var checkInCategory: FocusCategory?
     @State private var showSettings = false
+    @State private var replayOnboarding = false
+    @State private var replayAfterSettings = false
     @State private var stuckSwap: StuckSwapTarget?
     @State private var editing: ItemEditTarget?
     @State private var dismissedStuckIDs: Set<UUID> = []
@@ -41,30 +45,40 @@ struct TodayScreen: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                ReadableColumn {
-                    VStack(alignment: .leading, spacing: Spacing.l) {
-                        // Titles first — answer “what now?” before check-in chrome.
-                        glanceSections
-                        if !session.snapshot.categories.isEmpty {
-                            filterRow
-                            checkInStrip
+            GeometryReader { geo in
+                let columns = AdaptiveLayout.usesLandscapeColumns(
+                    vertical: verticalSizeClass,
+                    width: geo.size.width,
+                    dynamicType: dynamicTypeSize
+                )
+                ScrollView {
+                    ReadableColumn {
+                        VStack(alignment: .leading, spacing: columns ? Spacing.m : Spacing.l) {
+                            // Titles first — answer “what now?” before check-in chrome.
+                            glanceSections(columns: columns)
+                            if !session.snapshot.categories.isEmpty {
+                                filterRow
+                                if !LaunchFlags.hidesTodayCheckInStrip {
+                                    checkInStrip
+                                }
+                            }
+                            if let stuck = todayStuck {
+                                StuckFocusBanner(
+                                    itemTitle: stuck.item.title,
+                                    canSwap: !stuck.category.backlogItems.isEmpty,
+                                    onSwap: { handleStuckSwap(stuck.category, item: stuck.item) },
+                                    onKeep: { dismissedStuckIDs.insert(stuck.item.id) }
+                                )
+                            }
                         }
-                        if let stuck = todayStuck {
-                            StuckFocusBanner(
-                                itemTitle: stuck.item.title,
-                                canSwap: !stuck.category.backlogItems.isEmpty,
-                                onSwap: { handleStuckSwap(stuck.category, item: stuck.item) },
-                                onKeep: { dismissedStuckIDs.insert(stuck.item.id) }
-                            )
-                        }
+                        .padding(.vertical, columns ? Spacing.s : Spacing.l)
                     }
-                    .padding(.vertical, Spacing.l)
                 }
             }
-            .contentMargins(.bottom, 112, for: .scrollContent)
+            .tabBarScrollClearance()
             .background(Color.pbBackground)
             .navigationTitle("Today")
+            .shortHeightNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -81,8 +95,19 @@ struct TodayScreen: View {
             .sheet(item: $stuckSwap) { target in
                 StuckSwapSheet(category: target.category, stuckActiveID: target.stuckActiveID)
             }
-            .sheet(isPresented: $showSettings) {
-                SettingsScreen()
+            .sheet(isPresented: $showSettings, onDismiss: {
+                if replayAfterSettings {
+                    replayAfterSettings = false
+                    replayOnboarding = true
+                }
+            }) {
+                SettingsScreen {
+                    replayAfterSettings = true
+                }
+            }
+            .fullScreenCover(isPresented: $replayOnboarding) {
+                OnboardingView(replay: true)
+                    .environmentObject(session)
             }
             .sheet(item: $editing) { target in
                 AddItemSheet(categoryID: target.categoryID, item: target.item)
@@ -150,8 +175,16 @@ struct TodayScreen: View {
                             Button {
                                 checkInCategory = category
                             } label: {
-                                Label(category.name, systemImage: category.symbolName)
-                                    .font(.subheadline.weight(.semibold))
+                                HStack(spacing: Spacing.s) {
+                                    CategoryMark(
+                                        emoji: category.emoji,
+                                        symbolName: category.symbolName,
+                                        accentColorName: category.accentColorName,
+                                        font: .subheadline
+                                    )
+                                    Text(category.name)
+                                }
+                                .font(.subheadline.weight(.semibold))
                                     .padding(.horizontal, Spacing.m)
                                     .padding(.vertical, Spacing.s)
                                     .frame(minHeight: 44)
@@ -168,24 +201,39 @@ struct TodayScreen: View {
     }
 
     @ViewBuilder
-    private var glanceSections: some View {
+    private func glanceSections(columns: Bool) -> some View {
         if session.snapshot.categories.isEmpty {
             EmptyState(
                 systemImage: "target",
                 title: "Nothing on your shortlist yet",
                 message: "When you get stuck choosing — games, books, learning — keep a short list here so the answer is ready."
             )
+        } else if columns {
+            LazyVGrid(
+                columns: [GridItem(.flexible(), spacing: Spacing.m), GridItem(.flexible(), spacing: Spacing.m)],
+                alignment: .leading,
+                spacing: Spacing.m
+            ) {
+                categoryCells(compact: true)
+            }
         } else {
-            ForEach(session.snapshot.categories.sorted { $0.sortIndex < $1.sortIndex }) { category in
-                let items = category.activeItems.filter { !productiveOnly || $0.isProductive }
-                if !productiveOnly || !items.isEmpty {
-                    categoryGlance(category: category, items: items)
-                }
+            VStack(alignment: .leading, spacing: Spacing.l) {
+                categoryCells(compact: false)
             }
         }
     }
 
-    private func categoryGlance(category: FocusCategory, items: [FocusItem]) -> some View {
+    @ViewBuilder
+    private func categoryCells(compact: Bool) -> some View {
+        ForEach(session.snapshot.categories.sorted { $0.sortIndex < $1.sortIndex }) { category in
+            let items = category.activeItems.filter { !productiveOnly || $0.isProductive }
+            if !productiveOnly || !items.isEmpty {
+                categoryGlance(category: category, items: items, compact: compact)
+            }
+        }
+    }
+
+    private func categoryGlance(category: FocusCategory, items: [FocusItem], compact: Bool) -> some View {
         let pending = pendingIDs.contains(category.id)
         return VStack(alignment: .leading, spacing: Spacing.s) {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
@@ -193,11 +241,14 @@ struct TodayScreen: View {
                     HStack(spacing: Spacing.xs) {
                         Text(category.name.uppercased())
                             .font(.footnote.weight(.semibold))
-                        Image(systemName: category.symbolName)
-                            .font(.footnote)
-                            .accessibilityHidden(true)
+                            .foregroundStyle(Color.pbTextSecondary)
+                        CategoryMark(
+                            emoji: category.emoji,
+                            symbolName: category.symbolName,
+                            accentColorName: category.accentColorName,
+                            font: .footnote
+                        )
                     }
-                    .foregroundStyle(Color.pbTextSecondary)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(category.name)
@@ -226,7 +277,7 @@ struct TodayScreen: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, Spacing.xs)
             } else {
-                VStack(alignment: .leading, spacing: Spacing.m) {
+                VStack(alignment: .leading, spacing: compact ? Spacing.s : Spacing.m) {
                     ForEach(items) { item in
                         Button {
                             editing = ItemEditTarget(categoryID: category.id, item: item)
@@ -253,7 +304,7 @@ struct TodayScreen: View {
                 }
             }
         }
-        .padding(Spacing.l)
+        .padding(compact ? Spacing.m : Spacing.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.pbSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         .accessibilityElement(children: .contain)

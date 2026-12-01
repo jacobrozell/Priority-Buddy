@@ -4,7 +4,7 @@ Focus on a few things.
 
 ADHD-friendly lists: **3 or 5** active focus items per category, daily check-ins, and tags (including **Productive**) so when the urge hits you can see what you actually meant to do.
 
-Inspired by Paul Baribeau’s *Name 10 Things*. Replaces the Name10Things prototype (`apps/name10things`) with a tighter product.
+Inspired by Paul Baribeau’s *Ten Things*. Replaces the Name10Things prototype (`apps/name10things`) with a tighter product.
 
 **Agents:** start at [`AGENTS.md`](AGENTS.md) and [`Specs/VisionAndPositioning.md`](Specs/VisionAndPositioning.md).
 

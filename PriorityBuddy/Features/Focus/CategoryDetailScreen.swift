@@ -73,9 +73,10 @@ struct CategoryDetailScreen: View {
                 .padding(.vertical, Spacing.l)
             }
         }
-        .contentMargins(.bottom, 112, for: .scrollContent)
+        .tabBarScrollClearance()
         .background(Color.pbBackground)
         .navigationTitle(category.name)
+        .shortHeightNavigationTitle()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {

@@ -8,7 +8,7 @@
 
 > **Priority Buddy helps ADHD brains pick what to do next: a short list of 3 or 5 focus items per category, a daily check-in, and tags so productive goals stay visible when the urge hits.**
 
-Positioning: *"Focus on a few things."* Inspired by Paul Baribeau’s *Name 10 Things* — the spirit is naming what you care about — but the product is a **tight active set** (3 recommended, 5 optional), not a long bucket list.
+Positioning: *"Focus on a few things."* Inspired by Paul Baribeau’s *Ten Things* — the spirit is naming what you care about — but the product is a **tight active set** (3 recommended, 5 optional), not a long bucket list.
 
 **Not competing as:** general to-do, Eisenhower matrix, Pomodoro/Focus Buddy timer, or AI ADHD coach. See Vision §3.
 
